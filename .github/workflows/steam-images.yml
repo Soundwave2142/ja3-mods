@@ -1,0 +1,22 @@
+name: Publish page images
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy page images only
+        run: |
+          mkdir -p out
+          rsync -a --exclude 'render_full_*' --exclude 'screenshots/' Images/ out/Images/
+          du -sh out
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: steam
+          publish_dir: ./out
+          force_orphan: true
